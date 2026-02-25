@@ -25,10 +25,6 @@ public class AudiIn implements Serializable {
     @Min(0)
     private Double price;
 
-    @NotBlank
-    @Length(min = 10, max = 10)
-    private String sellerPhone;
-
     @Length(max = 500)
     private String description;
 
@@ -40,7 +36,6 @@ public class AudiIn implements Serializable {
                 audiIn.getModel(),
                 audiIn.getYear(),
                 audiIn.getPrice(),
-                audiIn.getSellerPhone(),
                 audiIn.getDescription(),
                 audiIn.getImageUrl()
         );
@@ -50,7 +45,6 @@ public class AudiIn implements Serializable {
         audi.setModel(model);
         audi.setYear(year);
         audi.setPrice(price);
-        audi.setSellerPhone(sellerPhone);
         audi.setDescription(description);
         audi.setImageUrl(imageUrl);
     }

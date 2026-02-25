@@ -5,13 +5,14 @@ import com.example.submission_assignment.repo.AudiRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
 public class AudiService {
 
     @Autowired
-    AudiRepository repository;
+    private AudiRepository repository;
 
     public Iterable<Audi> all() {
         return repository.findAll();
@@ -27,5 +28,15 @@ public class AudiService {
 
     public void delete(Audi audi) {
         repository.delete(audi);
+    }
+
+
+    public List<Audi> findByPriceBetween(Double min, Double max) {
+        return repository.findByPriceBetween(min, max);
+    }
+
+
+    public List<Audi> findByModel(String model) {
+        return repository.findByModel(model);
     }
 }

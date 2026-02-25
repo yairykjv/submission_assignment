@@ -11,41 +11,83 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Optional;
 
 @RestController
+@CrossOrigin
 @RequestMapping("/api/audi")
 public class AudiController {
 
     @Autowired
-    AudiService audiService;
+    private AudiService audiService;
 
     @GetMapping("/all")
     public ResponseEntity<?> getAllAudi() {
-        return new ResponseEntity<>(audiService.all(), HttpStatus.OK);
+        return ResponseEntity.ok(audiService.all());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getOneAudi(@PathVariable Long id) {
-        return new ResponseEntity<>(audiService.findById(id), HttpStatus.OK);
+        Optional<Audi> audi = audiService.findById(id);
+
+        if (audi.isPresent()) {
+            return ResponseEntity.ok(audi.get());
+        }
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body("Audi not found");
     }
 
     @PostMapping
     public ResponseEntity<?> insertAudi(@RequestBody AudiIn audiIn) {
-        Audi audi = audiIn.toAudi(audiIn);
-        audi = audiService.save(audi);
-        return new ResponseEntity<>(audi, HttpStatus.OK);
+        Audi audi = audiService.save(audiIn.toAudi(audiIn));
+        return ResponseEntity.status(HttpStatus.CREATED).body(audi);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateAudi(@PathVariable Long id, @RequestBody AudiIn audiIn) {
+    public ResponseEntity<?> updateAudi(@PathVariable Long id,
+                                        @RequestBody AudiIn audiIn) {
+
         Optional<Audi> dbAudi = audiService.findById(id);
+
+        if (dbAudi.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Audi not found");
+        }
+
         audiIn.updateAudi(dbAudi.get());
         Audi updatedAudi = audiService.save(dbAudi.get());
-        return new ResponseEntity<>(updatedAudi, HttpStatus.OK);
+
+        return ResponseEntity.ok(updatedAudi);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteAudi(@PathVariable Long id) {
+
         Optional<Audi> dbAudi = audiService.findById(id);
+
+        if (dbAudi.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Audi not found");
+        }
+
         audiService.delete(dbAudi.get());
-        return new ResponseEntity<>("DELETED", HttpStatus.OK);
+        return ResponseEntity.ok("DELETED");
+    }
+
+
+    @GetMapping("/price")
+    public ResponseEntity<?> getByPriceRange(@RequestParam Double min,
+                                             @RequestParam Double max) {
+
+        return ResponseEntity.ok(
+                audiService.findByPriceBetween(min, max)
+        );
+    }
+
+
+    @GetMapping("/model/{model}")
+    public ResponseEntity<?> getByModel(@PathVariable String model) {
+
+        return ResponseEntity.ok(
+                audiService.findByModel(model)
+        );
     }
 }
