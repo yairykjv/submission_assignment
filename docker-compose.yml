@@ -14,5 +14,5 @@ services:
     ports:
       - 5432:5432
     volumes:
-      - ./postgresdata:/var/lib/postgresql/
+        - ./postgresdata:/var/lib/postgresql
     privileged: true
